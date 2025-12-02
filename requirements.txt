@@ -1,0 +1,26 @@
+# Core ML/CV Libraries
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+supervision>=0.18.0
+
+# Database
+psycopg2-binary>=2.9.0
+
+# Redis
+redis>=5.0.0
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Web Framework (for frame viewer)
+Flask>=3.0.0
+
+# Utilities
+Pillow>=10.0.0
+python-dateutil>=2.8.0
+flask
+colorlog>=6.7.0
+
+# License Plate Recognition
+easyocr>=1.7.0

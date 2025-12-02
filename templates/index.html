@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bay Occupancy - Frame Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-red {
+            background-color: #ff0000;
+            border: 2px solid #cc0000;
+        }
+
+        .legend-blue {
+            background-color: #0000ff;
+            border: 2px solid #0000cc;
+        }
+
+        .legend-green {
+            background-color: #00ff00;
+            border: 2px solid #00cc00;
+        }
+
+        .bay-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+        }
+
+        .bay-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .bay-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .bay-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .bay-header h2 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .bay-header .bay-id {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 75%; /* 4:3 Aspect Ratio */
+            background: #000;
+        }
+
+        .video-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .bay-info {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .info-value {
+            color: #212529;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-active {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-inactive {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .view-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: opacity 0.3s ease;
+        }
+
+        .view-btn:hover {
+            opacity: 0.9;
+        }
+
+        .no-bays {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .no-bays h2 {
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+
+        .no-bays p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .bay-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .legend {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Bay Occupancy Frame Viewer</h1>
+            <p class="subtitle">Real-time ROI Debugging & Visualization</p>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-red"></div>
+                    <span><strong>Red:</strong> Car Detection ROI</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-blue"></div>
+                    <span><strong>Blue:</strong> Plate Detection ROI (Future)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-green"></div>
+                    <span><strong>Green:</strong> Detected Car</span>
+                </div>
+            </div>
+        </header>
+
+        {% if bays %}
+        <div class="bay-grid">
+            {% for bay in bays %}
+            <div class="bay-card">
+                <div class="bay-header">
+                    <h2>{{ bay.bay_name }}</h2>
+                    <p class="bay-id">Bay ID: {{ bay.bay_id }}</p>
+                </div>
+                
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed', bay_id=bay.bay_id) }}" 
+                         alt="Bay {{ bay.bay_id }} Live Feed">
+                </div>
+                
+                <div class="bay-info">
+                    <div class="info-row">
+                        <span class="info-label">Car ROI Points:</span>
+                        <span class="info-value">{{ bay.car_roi|length }} points</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Plate ROI:</span>
+                        <span class="info-value">
+                            {% if bay.plate_roi is not none %}
+                                ✓ Configured
+                            {% else %}
+                                ✗ Not configured
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Stream Status:</span>
+                        <span class="info-value">
+                            <span class="status-badge status-active">Live</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('bay_view', bay_id=bay.bay_id) }}" class="view-btn">
+                    View Fullscreen
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-bays">
+            <h2>⚠️ No Bays Configured</h2>
+            <p>Please ensure:</p>
+            <ul style="text-align: left; max-width: 500px; margin: 20px auto; line-height: 1.8;">
+                <li>Bays are enabled in the database (camera_enabled = TRUE)</li>
+                <li>ROI configurations exist in config/bay_roi_config.json</li>
+                <li>Bay IDs match between database and ROI config</li>
+                <li>Main system (main.py) is running</li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

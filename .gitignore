@@ -1,0 +1,43 @@
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+
+
+# Logs
+logs/
+*.log
+
+# Storage (snapshots)
+storage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+*_visualization.jpg
+bay*_manual_draw.jpg
+
+# Model cache
+*.pt.cache
+
+# Temporary files
+*.tmp
+*.temp
+dump.rdb
+*.rdb
+

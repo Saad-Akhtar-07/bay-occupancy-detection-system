@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bay {{ bay.bay_id }} - {{ bay.bay_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            overflow: hidden;
+        }
+
+        .fullscreen-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-left h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-live {
+            background-color: #00ff00;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .back-btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .video-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #0f0f1e;
+        }
+
+        .video-wrapper {
+            max-width: 100%;
+            max-height: 100%;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .video-wrapper img {
+            display: block;
+            max-width: 100%;
+            max-height: calc(100vh - 200px);
+            width: auto;
+            height: auto;
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .legend {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-box {
+            width: 25px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .legend-red {
+            background-color: #ff0000;
+            border: 2px solid #cc0000;
+        }
+
+        .legend-blue {
+            background-color: #0000ff;
+            border: 2px solid #0000cc;
+        }
+
+        .legend-green {
+            background-color: #00ff00;
+            border: 2px solid #00cc00;
+        }
+
+        #detection-status {
+            font-size: 1.2em;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .detected {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .empty {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-right {
+                flex-direction: column;
+            }
+
+            .info-panel {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="fullscreen-container">
+        <div class="header">
+            <div class="header-left">
+                <h1>{{ bay.bay_name }}</h1>
+                <p>Bay ID: {{ bay.bay_id }} • Fullscreen View</p>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator">
+                    <div class="status-dot status-live"></div>
+                    <span>LIVE</span>
+                </div>
+                <a href="{{ url_for('index') }}" class="back-btn">← Back to Grid</a>
+            </div>
+        </div>
+
+        <div class="video-section">
+            <div class="video-wrapper">
+                <img src="{{ url_for('video_feed', bay_id=bay.bay_id) }}" alt="Bay {{ bay.bay_id }} Live Feed"
+                    id="live-feed">
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box legend-red"></div>
+                    <span>Car ROI</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-green"></div>
+                    <span>Detection</span>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Car ROI Points</div>
+                <div class="info-value">{{ bay.car_roi|length }}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Plate ROI</div>
+                <div class="info-value">
+                    {% if bay.plate_roi is not none %}
+                    ✓ Configured
+                    {% else %}
+                    ✗ Not Set
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Detection Status</div>
+                <div id="detection-status" class="empty">EMPTY</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Confidence</div>
+                <div class="info-value" id="confidence">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Poll for detection status
+        const bayId = '{{ bay.bay_id | tojson }}';
+        setInterval(updateStatus, 5000); // Poll every 5 seconds
+
+        function updateStatus() {
+            fetch(`/api/bay/${bayId}/status`)
+                .then(response => response.json())
+                .then(data => {
+                    const statusEl = document.getElementById('detection-status');
+                    const confidenceEl = document.getElementById('confidence');
+
+                    if (data.detected) {
+                        statusEl.textContent = 'DETECTED';
+                        statusEl.className = 'detected';
+                        confidenceEl.textContent = data.confidence.toFixed(2);
+                    } else {
+                        statusEl.textContent = 'EMPTY';
+                        statusEl.className = 'empty';
+                        confidenceEl.textContent = '0.00';
+                    }
+                })
+                .catch(error => console.error('Error fetching status:', error));
+        }
+
+        // Update every 500ms
+        setInterval(updateStatus, 500);
+        updateStatus();
+    </script>
+</body>
+
+</html>

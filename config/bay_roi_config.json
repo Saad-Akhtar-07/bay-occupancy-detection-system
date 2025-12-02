@@ -1,0 +1,88 @@
+{
+  "_comment": "ROI Configuration for Bay Occupancy Detection",
+  "_instructions": "Add an entry for each bay_id with car_roi polygon coordinates",
+  "_format": "Coordinates are [x, y] pairs defining a polygon (minimum 3 points, typically 4 for trapezoid)",
+  
+    "1": {
+  "car_roi": [
+      [220, 220],    
+      [470, 220],   
+      [490, 680],  
+      [210, 680]    
+    ]
+  },
+
+  "3": {
+  "car_roi": [
+      [220, 210],    
+      [450, 210],   
+      [490, 680],  
+      [210, 680]    
+    ]
+  },
+    "6": {
+  "car_roi": [
+      [230, 350],    
+      [420, 350],   
+      [470, 680],  
+      [210, 680]    
+    ]
+  },
+    "10": {
+  "car_roi": [
+      [350, 110],    
+      [500, 110],   
+      [500, 300],  
+      [350, 300]    
+    ]
+  
+  
+  },
+  
+  "13": {
+    "car_roi": [
+      [780, 490],    
+      [1250, 490],   
+      [1380, 1200],  
+      [720, 1200]    
+    ]
+  },
+
+    "14": {
+  "car_roi": [
+      [210, 400],    
+      [400, 400],   
+      [440, 680],  
+      [200, 680]    
+    ]
+  },
+
+      "18": {
+  "car_roi": [
+      [250, 160],    
+      [480, 160],   
+      [490, 680],  
+      [250, 680]    
+    ]
+  },
+        "50": {
+  "car_roi": [
+      [250, 300],    
+      [480, 300],   
+      [490, 680],  
+      [250, 680]    
+    ]
+  },
+
+
+  
+  "_usage_notes": [
+    "1. For each enabled bay in your database, add an entry here with the bay_id as the key",
+    "2. car_roi: Define the polygon where you want to detect car presence",
+    "3. plate_roi is NO LONGER NEEDED (system uses adaptive car detection)",
+    "4. Use your existing main.py visualization to determine correct coordinates",
+    "5. Coordinates should be [x, y] pairs in clockwise or counter-clockwise order",
+    "6. The system will only process bays that exist in BOTH the database AND this config file"
+    
+  ]
+}
